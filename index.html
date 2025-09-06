@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CalorieCare: Age-Based Food Guide</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-size: cover; height: 100vh; overflow: hidden; }
+    .main-container { display: flex; height: 100vh; }  
+    .info-section { flex: 1; background: linear-gradient(to bottom right, #90ee90, #66cdaa); color: white; padding: 3rem; display: flex; flex-direction: column; justify-content: center; }
+    .info-section h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+    .info-section p { font-size: 1.1rem; line-height: 1.8; max-width: 500px; }
+
+    .container { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; }
+    .caloriecare-heading { color: #90ee90; font-weight: bold; font-size: 2.5rem; text-align: center; }
+    .section-box { width: 100%; max-width: 450px; background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); text-align: center; max-height: 90vh; overflow-y: auto; }
+
+    input, select, button { padding: 0.7rem; margin: 0.5rem 0; width: 90%; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
+    button { background-color: #90ee90; color: white; cursor: pointer; font-weight: bold; }
+    button:hover { background-color: #66cdaa; }
+
+    .back-button { background-color: transparent; color: #90ee90; border: none; cursor: pointer; font-size: 1.2rem; font-weight: bold; text-align: left; width: 100%; }
+    label { text-align: left; width: 90%; display: block; margin: auto; font-weight: bold; }
+
+    #result, #suggestionBox, #adviceBox, #historyBox { margin-top: 1rem; text-align: left; font-size: 1rem; }
+    #historyBox { max-height: 150px; overflow-y: auto; border-top: 1px solid #ccc; padding-top: 1rem; }
+    #historyBox ul { padding-left: 1rem; }
+    #timer { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <div class="info-section">
+      <h1>Welcome to <span class="highlight">CalorieCare</span></h1>
+      <p><strong>Track your food intake</strong> and get smart suggestions based on your <strong>Age, BMI, and Calorie Intake</strong>. Start your wellness journey! 🍎</p>
+    </div>
+
+    <div class="container">
+      <h1 class="caloriecare-heading">CalorieCare</h1>
+      <div class="section-box">
+
+        <!-- Login -->
+        <div id="loginSection">
+          <label for="email">Email:</label>
+          <input type="email" id="email" placeholder="Enter your email" required />
+          <label for="password">Password:</label>
+          <input type="password" id="password" placeholder="Min 8 chars, must include _ or @" required />
+          <button onclick="login()">Login</button>
+        </div>
+
+        <!-- OTP -->
+        <div id="otpSection" style="display:none;">
+          <button class="back-button" onclick="goBack('otp')">← Back</button>
+          <label for="otp">Enter OTP sent to your email:</label>
+          <input type="text" id="otp" placeholder="Enter 4-digit OTP" />
+          <p id="timer">OTP expires in 2:00</p>
+          <button onclick="verifyOtp()">Verify OTP</button>
+          <button onclick="resendOtp()">Resend OTP</button>
+        </div>
+
+        <!-- Age -->
+        <div id="ageSection" style="display:none;">
+          <button class="back-button" onclick="goBack('age')">← Back</button>
+          <h2>Enter Your Age</h2>
+          <label for="age">Age:</label>
+          <input type="number" id="age" placeholder="E.g., 25" />
+          <button onclick="saveAge()">Continue</button>
+        </div>
+
+        <!-- BMI -->
+        <div id="bmiSection" style="display:none;">
+          <button class="back-button" onclick="goBack('bmi')">← Back</button>
+          <h2>Enter Your BMI Details</h2>
+          <label for="height">Height (cm):</label>
+          <input type="number" id="height" min="105" max="183" placeholder="E.g., 160" />
+          <label for="weight">Weight (kg):</label>
+          <input type="number" id="weight"  min="15" max="100" placeholder="E.g., 60" />
+          <button onclick="saveBMI()">Continue</button>
+        </div>
+
+        <!-- Food Selection -->
+        <div id="scanSection" style="display:none;">
+          <button class="back-button" onclick="goBack('scan')">← Back</button>
+          <h2>Add Your Food</h2>
+
+          <label>Morning Breakfast:</label>
+          <select id="morningMeal">
+            <option value="">-- Select --</option>
+            <option value="idli">idli</option>
+            <option value="dosa">dosa</option>
+            <option value="pongal">pongal</option>
+            <option value="upma">upma</option>
+            <option value="poori">poori</option>
+            <option value="appam">appam</option>
+            <option value="vadai">vadai</option>
+            <option value="uthappam">uthappam</option>
+            <option value="kesari">kesari</option>
+            <option value="puttu">puttu</option>
+          </select>
+
+          <label>Afternoon Lunch:</label>
+          <select id="afternoonMeal">
+            <option value="">-- Select --</option>
+            <option value="rice with sambar">rice with sambar</option>
+            <option value="rice with rasam">rice with rasam</option>
+            <option value="rice with kuruma">rice with kuruma</option>
+            <option value="veg biryani">veg biryani</option>
+            <option value="nonveg biryani">non-veg biryani</option>
+            <option value="curd rice">curd rice</option>
+            <option value="lemon rice">lemon rice</option>
+            <option value="parotta with salna">parotta with salna</option>
+            <option value="sambar sadam">sambar sadam</option>
+            <option value="vegetable pulao">vegetable pulao</option>
+          </select>
+
+          <label>Evening Snacks:</label>
+          <select id="eveningMeal">
+            <option value="">-- Select --</option>
+            <option value="sundal">sundal</option>
+            <option value="bhel puri">bhel puri</option>
+            <option value="samosa">samosa</option>
+            <option value="cutlet">cutlet</option>
+            <option value="banana bajji">banana bajji</option>
+            <option value="murukku">murukku</option>
+            <option value="mixture">mixture</option>
+            <option value="bread omelette">bread omelette</option>
+            <option value="boiled corn">boiled corn</option>
+            <option value="fruit bowl">fruit bowl</option>
+          </select>
+
+          <label>Night Dinner:</label>
+          <select id="nightMeal">
+            <option value="">-- Select --</option>
+            <option value="idiyappam">idiyappam</option>
+            <option value="dosa">dosa</option>
+            <option value="upma">upma</option>
+            <option value="curd rice">curd rice</option>
+            <option value="chappathi">chappathi</option>
+            <option value="lemon rice">lemon rice</option>
+            <option value="khichdi">khichdi</option>
+            <option value="veg soup">veg soup</option>
+            <option value="boiled rice">boiled rice</option>
+          </select>
+
+          <button onclick="checkCalories()">Check Total Calories</button>
+          <div id="result"></div>
+          <div id="suggestionBox"></div>
+          <div id="adviceBox"></div>
+          <div id="historyBox"></div>
+          <button onclick="clearHistory()">Clear History</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let countdown;
+
+    function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      if (!email || password.length < 8 || (!password.includes('_') && !password.includes('@'))) {
+        alert("Password must be 8+ characters and contain _ or @");
+        return;
+      }
+      fetch('/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ email })
+      }).then(res => res.json()).then(data => {
+        if (data.success) {
+          document.getElementById('loginSection').style.display = 'none';
+          document.getElementById('otpSection').style.display = 'block';
+          startOtpTimer();
+        } else alert(data.message);
+      });
+    }
+
+    function startOtpTimer() {
+      let seconds = 120;
+      clearInterval(countdown);
+      countdown = setInterval(() => {
+        let m = Math.floor(seconds / 60);
+        let s = seconds % 60;
+        document.getElementById('timer').textContent = `OTP expires in ${m}:${s.toString().padStart(2, '0')}`;
+        if (--seconds < 0) {
+          clearInterval(countdown);
+          document.getElementById('timer').textContent = "OTP expired. Click Resend.";
+        }
+      }, 1000);
+    }
+
+    function resendOtp() {
+      const email = document.getElementById('email').value.trim();
+      fetch('/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ email })
+      }).then(res => res.json()).then(data => {
+        if (data.success) startOtpTimer();
+        else alert("Resend failed");
+      });
+    }
+
+    function verifyOtp() {
+      const otp = document.getElementById('otp').value.trim();
+      fetch('/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ otp })
+      }).then(res => res.json()).then(data => {
+        if (data.success) {
+          document.getElementById('otpSection').style.display = 'none';
+          document.getElementById('ageSection').style.display = 'block';
+        } else alert("Incorrect OTP");
+      });
+    }
+
+    function saveAge() {
+      const age = document.getElementById('age').value.trim();
+      if (!age || age < 5 || age > 110) return alert("Age must be between 5 and 110 to use CalorieCare.");
+      localStorage.setItem('userAge', age);
+      document.getElementById('ageSection').style.display = 'none';
+      document.getElementById('bmiSection').style.display = 'block';
+    }
+
+    function saveBMI() {
+      const height = parseFloat(document.getElementById('height').value.trim());
+      const weight = parseFloat(document.getElementById('weight').value.trim());
+      if (!height || !weight || height < 105 || height >183 || weight < 15 || weight >100) return alert("⚠️Your height or weight is being abnormal, Consider medical guidance.");
+      const bmi = weight / ((height / 100) ** 2);
+      localStorage.setItem('userHeight', height);
+      localStorage.setItem('userWeight', weight);
+      localStorage.setItem('userBMI', bmi.toFixed(1));
+      document.getElementById('bmiSection').style.display = 'none';
+      document.getElementById('scanSection').style.display = 'block';
+      showHistory();
+    }
+
+    function checkCalories() {
+  const foodItems = ['morningMeal', 'afternoonMeal', 'eveningMeal', 'nightMeal']
+    .map(id => document.getElementById(id).value.trim().toLowerCase())  // Convert to lowercase
+    .filter(f => f !== "");
+
+  if (foodItems.length === 0) return alert("Select at least one food item.");
+
+  fetch('/get_calories', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ foodItems })
+  }).then(res => res.json()).then(data => {
+    if (data.success) {
+      const age = parseInt(localStorage.getItem('userAge'));
+      const bmi = parseFloat(localStorage.getItem('userBMI'));
+      const total = data.totalCalories;
+
+      document.getElementById('result').innerHTML = `<strong>Total Calories:</strong> ${total}`;
+      document.getElementById('suggestionBox').innerHTML = `<strong>Suggestions:</strong> <ul>${getFoodSuggestionsByAge(age).map(f => `<li>${f}</li>`).join('')}</ul>`;
+      document.getElementById('adviceBox').innerHTML = `<strong>Advice:</strong> ${getAdvice(age, bmi, total)}`;
+
+      updateHistory(foodItems.join(', '));  // store as lowercase
+      setTimeout(() => window.location.href = "/thankyou", 20000);
+    } else {
+      alert("Food not found.");
+    }
+  });
+}
+
+    function getFoodSuggestionsByAge(age) {
+      if (age <= 10) return ["Fruit Purees", "Boiled Veg", "Idli", "Dal Rice"];
+      if (age <= 20) return ["Paneer Wrap", "Fruit Bowl", "Sandwich"];
+      if (age <= 40) return ["Brown Rice", "Grilled Chicken", "Chapati"];
+      if (age <= 60) return ["Oats", "Soup", "Chapati", "Curd Rice"];
+      return ["Khichdi", "Boiled Rice", "Juices", "Upma"];
+    }
+
+    function getAdvice(age, bmi, total) {
+      if (bmi < 18.5) return "You're underweight. Add more protein-rich and calorie-dense foods.";
+      if (bmi < 25) return "You're healthy! Keep up your balanced intake.";
+      if (bmi < 30) return "You're slightly overweight. Prefer lighter, high-fiber meals.";
+      return "Obese range. Focus on fruits, vegetables, and portion control.";
+    }
+
+    function updateHistory(food) {
+      const age = localStorage.getItem('userAge');
+      const key = `history_${age}`;
+      const history = JSON.parse(localStorage.getItem(key)) || [];
+      history.push(food);
+      localStorage.setItem(key, JSON.stringify(history));
+      showHistory();
+    }
+
+    function showHistory() {
+  const age = localStorage.getItem('userAge');
+  const history = JSON.parse(localStorage.getItem(`history_${age}`)) || [];
+  const box = document.getElementById('historyBox');
+  box.innerHTML = history.length
+    ? "<strong>History:</strong><ul>" + history.map(item =>
+        `<li>${item.split(', ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(', ')}</li>`
+      ).join('') + "</ul>"
+    : "";
+}
+
+    function clearHistory() {
+      const age = localStorage.getItem('userAge');
+      localStorage.removeItem(`history_${age}`);
+      showHistory();
+    }
+
+    function goBack(section) {
+      const all = ['loginSection', 'otpSection', 'ageSection', 'bmiSection', 'scanSection'];
+      all.forEach(id => document.getElementById(id).style.display = 'none');
+      if (section === 'otp') document.getElementById('loginSection').style.display = 'block';
+      else if (section === 'age') document.getElementById('otpSection').style.display = 'block';
+      else if (section === 'bmi') document.getElementById('ageSection').style.display = 'block';
+      else if (section === 'scan') document.getElementById('bmiSection').style.display = 'block';
+    }
+  </script>
+</body>
+</html> 
